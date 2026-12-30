@@ -1,0 +1,8 @@
+# Compilados
+bin/
+out/
+*.class
+
+# Sistema
+.DS_Store
+Thumbs.db

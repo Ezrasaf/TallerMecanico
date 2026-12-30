@@ -3,7 +3,7 @@
 
 Este proyecto implementa un **sistema integral para la gestión operativa de un taller mecánico**, incluyendo manejo de clientes, vehículos, órdenes de trabajo, servicios, repuestos e historial por empleado.
 
-Diseñado en **Java**, con arquitectura en capas, **principios SOLID**, **patrones GRASP**, persistencia en **Base de Datos MySQL** y una interfaz gráfica en **Swing**.
+Diseñado en **Java**, con arquitectura en capas, **principios SOLID**, **patrones GRASP**, persistencia en **archivos CSV** y una interfaz gráfica en **Swing**.
 
 Presentacion: https://gamma.app/docs/Sistema-de-Gestion-para-Taller-Mecanico-sk2prxrmf6xqv9k
 
@@ -23,7 +23,7 @@ Presentacion: https://gamma.app/docs/Sistema-de-Gestion-para-Taller-Mecanico-sk2
 - Controlar servicios y repuestos utilizados  
 - Asignar mecánicos y validar su disponibilidad  
 - Registrar historial por empleado  
-- Mantener los datos en una **base de datos relacional** de forma segura  
+- Conservar los datos entre ejecuciones en **archivos CSV**  
 
 ---
 
@@ -51,24 +51,21 @@ Contiene las entidades fundamentales del negocio:
 
 ---
 
-## **2️⃣ Capa de Datos (Persistencia – Repositorios + MySQL)**
+## **2️⃣ Capa de Datos (Persistencia – Repositorios + archivos CSV)**
 
-Persistencia basada en **MySQL** utilizando **JDBC**:
+Persistencia en archivos de texto con campos separados por `;`, dentro de la carpeta `/data`:
 
-- `RepoClientesBD`
-- `RepoVehiculosBD`
-- `RepoRepuestosBD`
-- `RepoServiciosBD`
-- `RepoOrdenesBD`
-- `RepoEmpleadosBD`
-- `ConexionDB` para administrar la conexión
+- `RepoClientesArchivo`
+- `RepoVehiculosArchivo`
+- `RepoRepuestosArchivo`
+- `RepoServiciosArchivo`
+- `RepoOrdenesArchivo`
+- `RepoEmpleadosArchivo`
 
 Características:
 
-- Creación automática de tablas (si no existen)  
-- Consultas parametrizadas para listar, insertar, actualizar y eliminar  
-- Capa de acceso a datos desacoplada de la lógica de negocio  
-- Centralización de la configuración de conexión (URL, usuario, password)
+- Interfaces de repositorio para clientes, empleados, órdenes y vehículos  
+- Capa de acceso a datos separada de la lógica de negocio  
 
 ---
 
@@ -126,8 +123,8 @@ Se puede consultar:
 - Tareas realizadas  
 - Tiempo empleado  
 
-### ✔ Persistencia en BD  
-Todos los datos se almacenan en **MySQL** y se recuperan al iniciar el sistema.
+### ✔ Persistencia en archivos  
+Los datos se guardan en archivos CSV y se recuperan al volver a abrir el sistema.
 
 ---
 
@@ -151,20 +148,19 @@ Todos los datos se almacenan en **MySQL** y se recuperan al iniciar el sistema.
 - **Information Expert:** Orden calcula su total; Mecánico sabe si está disponible  
 - **Creator:** OrdenController crea órdenes y asignaciones  
 - **Low Coupling / High Cohesion:** vistas separadas de la lógica  
-- **Indirection:** capa controladores gestiona la comunicación entre UI y BD  
+- **Indirection:** capa controladores gestiona la comunicación entre UI y repositorios  
 
 ---
 
 # 🔥 Mejoras Implementadas (Segunda Entrega)
 
-- ✔ Migración del modelo a **Base de Datos MySQL**  
 - ✔ Nombre agregado a empleados  
-- ✔ Archivo/tabla normalizada para empleados  
+- ✔ Archivo normalizado para empleados  
 - ✔ Combo de selección con nombres completos  
 - ✔ Historial completo por mecánico  
 - ✔ Validación de órdenes activas por empleado  
 - ✔ Reestructuración de controladores  
-- ✔ Nuevos métodos en repositorios basados en BD  
+- ✔ Nuevos métodos en los repositorios  
 - ✔ UML actualizado con nuevas clases y componentes  
 
 ---
@@ -173,57 +169,53 @@ Todos los datos se almacenan en **MySQL** y se recuperan al iniciar el sistema.
 
 ```text
 /src
+   App.java
+   AppNoGUI.java
    /dominio
-      Cliente.java
-      Empleado.java
-      Mecanico.java
+      /cliente
+      /empleado
+      /orden
+      /vehiculo
       ...
-   /datos
-      ConexionDB.java
-      RepoClientesBD.java
-      RepoOrdenesBD.java
-      RepoVehiculosBD.java
+   /Datos
+      RepositorioClientes.java
+      RepositorioOrdenes.java
       ...
+      /archivo
+         RepoClientesArchivo.java
+         RepoOrdenesArchivo.java
+         ...
    /controlador
       ClienteController.java
       OrdenController.java
       DashboardControlador.java
+      ...
    /vista
       DashboardView.java
       OrdenView.java
-      ClienteView.java
-      VehiculoView.java
-      EmpleadoView.java
-
-
+      ...
+/data
+   clientes.csv
+   ordenes.csv
+   ...
+```
 
 ---
 
 # ▶️ Cómo Ejecutarlo
 
 1. Clonar el repositorio
-2. Crear la base de datos en MySQL (por ejemplo):
+2. Abrir el proyecto en IntelliJ IDEA (las pantallas usan formularios `.form` de su diseñador)
+3. Ejecutar la clase `App.java`
+4. Navegar desde el Dashboard
 
-CREATE DATABASE tallermecanico;
-
-3. Ajustar en ConexionDB los parámetros de conexión:
-
-URL      = "jdbc:mysql://localhost:3306/tallermecanico";
-USUARIO  = "root";
-PASSWORD = "tu_password";
-
-4. Asegurarse de tener el MySQL Connector en el classpath
-5.Abrir el proyecto en IntelliJ IDEA / Eclipse
-6.Ejecutar la clase App.java
-7.Navegar desde el Dashboard
+No hace falta instalar una base de datos. Para probar la lógica sin interfaz gráfica, ejecutar `AppNoGUI.java`.
 
 ---
 
-# 🧪 Pruebas y Validaciones
+# 🧪 Validaciones
 
-- Pruebas unitarias incluidas en `/Pruebas_unitarias`  
 - Validación de disponibilidad de mecánicos  
-- Manejo de errores de conexión a BD 
 - Validaciones de entradas en formularios Swing  
 
 ---
@@ -232,7 +224,7 @@ PASSWORD = "tu_password";
 
 - **Java 17**  
 - **Swing**  
-- **MySQL + JDBC (MySQL Connector/J)**  
+- **Persistencia en archivos CSV**  
 - **UML + Buenas Prácticas de Diseño**  
 - **Git & GitHub**  
 
@@ -251,11 +243,11 @@ Intereses: Backend, Datos, Automatización, IA.
 Este proyecto demuestra:
 
 - Programación orientada a objetos sólida  
-- Arquitectura por capas con acceso a datos real sobre BD
+- Arquitectura por capas con repositorios
 - Dominio de patrones SOLID y GRASP  
 - Construcción de una aplicación real con reglas de negocio  
 - Uso profesional de Swing  
-- Persistencia e Integración Java + MySQL con JDBC 
+- Persistencia en archivos con Java 
 - UML aplicado a un caso real  
 
 
